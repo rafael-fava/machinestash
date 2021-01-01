@@ -1,0 +1,17 @@
+### Buscar todos os produtos
+GET {{supabaseUrl}}/rest/v1/products?select=*
+apikey: {{supabaseKey}}
+Authorization: Bearer {{supabaseKey}}
+
+### Buscar todos os registros da tabela needles
+GET {{supabaseUrl}}/rest/v1/needles?select=*
+apikey: {{supabaseKey}}
+Authorization: Bearer {{supabaseKey}}
+
+### Buscar todos os usuários
+GET {{supabaseUrl}}/rest/v1/profiles?select=*
+apikey: {{supabaseKey}}
+Authorization: Bearer {{supabaseKey}}
+
+@supabaseUrl = https://fhcrmlhadtfguhizjpfk.supabase.co
+@supabaseKey = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZoY3JtbGhhZHRmZ3VoaXpqcGZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDA0ODgyMTUsImV4cCI6MjA1NjA2NDIxNX0.DqHLUm4RLazMtYjej_2QVb4bNn1fSGoVX_a8KK7mF2M

@@ -1,53 +1,99 @@
+import { useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
+import Navbar from "@/components/layout/Navbar";
+import MachineCalculator from "@/components/calculator/MachineCalculator";
+import ProductList from "@/components/products/ProductList";
+import ProductForm from "@/components/products/ProductForm";
+import NeedleForm from "@/components/NeedleForm"; // Novo componente
+import NeedleList from "@/components/NeedleList"; // Novo componente
+import { Product } from "@/components/products/ProductCard";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
-import { useEffect, useState } from "react"
-import { Navigate } from "react-router-dom"
-import Navbar from "@/components/layout/Navbar"
-import MachineCalculator from "@/components/calculator/MachineCalculator"
-import ProductList from "@/components/products/ProductList"
-import ProductForm from "@/components/products/ProductForm"
-import { Product } from "@/components/products/ProductCard"
-import { useAuth } from "@/hooks/useAuth"
-import { supabase } from "@/integrations/supabase/client"
-import { toast } from "sonner"
+interface Needle {
+  id: string;
+  blank: string;
+  shank: number;
+  created_at: string;
+}
 
 const Index = () => {
-  const { session } = useAuth()
-  const [products, setProducts] = useState<Product[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const { session } = useAuth();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [needles, setNeedles] = useState<Needle[]>([]); // Novo estado
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Redirect to auth if not logged in
   if (!session) {
-    return <Navigate to="/auth" />
+    return <Navigate to="/auth" />;
   }
 
   useEffect(() => {
-    const fetchProducts = async () => {
+    const fetchData = async () => {
       try {
-        const { data, error } = await supabase
-          .from('products')
-          .select('*')
-          .order('created_at', { ascending: false })
+        // Buscar produtos
+        const { data: productsData, error: productsError } = await supabase
+          .from("products")
+          .select("*")
+          .order("created_at", { ascending: false });
 
-        if (error) throw error
-        
-        setProducts(data || [])
+        if (productsError) throw productsError;
+
+        // Buscar agulhas
+        const { data: needlesData, error: needlesError } = await supabase
+          .from("needles")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (needlesError) throw needlesError;
+
+        console.log("Dados da tabela needles:", needlesData); // Inspecione os dados aqui
+        setProducts(productsData || []);
+        setNeedles(needlesData || []);
       } catch (error: any) {
-        toast.error(error.message)
+        toast.error(error.message);
       } finally {
-        setIsLoading(false)
+        setIsLoading(false);
       }
-    }
+    };
 
-    fetchProducts()
-  }, [])
+    fetchData();
+  }, []);
 
   const handleProductAdded = (newProduct: Product) => {
-    setProducts([newProduct, ...products])
-  }
+    setProducts([newProduct, ...products]);
+  };
 
   const handleProductDeleted = (deletedProductId: string) => {
-    setProducts(products.filter(p => p.id !== deletedProductId))
-  }
+    setProducts(products.filter((p) => p.id !== deletedProductId));
+  };
+
+  const handleNeedleAdded = async () => {
+    // Atualiza a lista de agulhas após adicionar uma nova
+    const { data, error } = await supabase
+      .from("needles")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    setNeedles(data || []);
+  };
+
+  const handleNeedleDeleted = async (deletedNeedleId: string) => {
+    try {
+      const { error } = await supabase
+        .from("needles")
+        .delete()
+        .eq("id", deletedNeedleId);
+
+      if (error) throw error;
+
+      setNeedles(needles.filter((n) => n.id !== deletedNeedleId));
+      toast.success("Agulha excluída com sucesso!");
+    } catch (error: any) {
+      toast.error(error.message);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -59,25 +105,39 @@ const Index = () => {
             {isLoading ? (
               <p className="text-muted-foreground">Carregando produtos...</p>
             ) : (
-              <ProductList 
-                products={products} 
+              <ProductList
+                products={products}
                 onProductDeleted={handleProductDeleted}
               />
             )}
           </section>
-          
+
           <section className="space-y-4">
             <h2 className="text-2xl font-semibold tracking-tight">Add Product</h2>
             <ProductForm onProductAdded={handleProductAdded} />
           </section>
         </div>
-        
+
         <section className="max-w-xl mx-auto">
           <MachineCalculator products={products} />
         </section>
+
+        {/* Nova seção para agulhas */}
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold tracking-tight">Needles</h2>
+          <NeedleForm onNeedleAdded={handleNeedleAdded} />
+          {isLoading ? (
+            <p className="text-muted-foreground">Carregando agulhas...</p>
+          ) : (
+            <NeedleList
+              needles={needles}
+              onNeedleDeleted={handleNeedleDeleted}
+            />
+          )}
+        </section>
       </main>
     </div>
-  )
-}
+  );
+};
 
-export default Index
+export default Index;
