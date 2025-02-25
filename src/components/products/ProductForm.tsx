@@ -36,7 +36,8 @@ const ProductForm = ({ onProductAdded }: ProductFormProps) => {
     setIsLoading(true)
 
     try {
-      const newProduct: Product = {
+      // Garantindo que o objeto corresponda exatamente à estrutura da tabela
+      const newProduct = {
         id,
         name,
         quantity: parseInt(quantity),

@@ -1,4 +1,3 @@
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -6,11 +5,13 @@ import { Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/integrations/supabase/client"
 
+// Atualizando a interface para corresponder exatamente com a tabela do Supabase
 export interface Product {
   id: string
   name: string
   quantity: number
-  user_id?: string
+  user_id: string
+  created_at?: string | null
 }
 
 interface ProductCardProps {
