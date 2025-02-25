@@ -1,13 +1,13 @@
-
 import { Menu, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
 import { supabase } from "@/integrations/supabase/client"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 const Navbar = () => {
   const { session } = useAuth()
+  const navigate = useNavigate() // Adiciona o hook useNavigate
 
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut()
@@ -15,6 +15,7 @@ const Navbar = () => {
       toast.error(error.message)
     } else {
       toast.success("Logged out successfully")
+      navigate("/auth") // Redireciona para a página de login após o logout
     }
   }
 

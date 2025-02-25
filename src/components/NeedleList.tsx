@@ -19,6 +19,19 @@ const NeedleList = ({ needles, onNeedleDeleted }: NeedleListProps) => {
     const [editedBlank, setEditedBlank] = useState("");
     const [editedShank, setEditedShank] = useState<number | "">("");
 
+    const calculateNeedlesPossible = () => {
+        // Soma os valores de blanks e shanks
+        const totalBlanks = needles.reduce((sum, needle) => sum + Number(needle.blank), 0);
+        const totalShanks = needles.reduce((sum, needle) => sum + Number(needle.shank), 0);
+
+        console.log("Total de Blanks:", totalBlanks); // Para depuração
+        console.log("Total de Shanks:", totalShanks); // Para depuração
+
+        // Retorna o mínimo entre blanks e shanks
+        return Math.min(totalBlanks, totalShanks);
+    };
+
+
     const startEditing = (needle: Needle) => {
         setEditingId(needle.id);
         setEditedBlank(needle.blank);
@@ -54,6 +67,17 @@ const NeedleList = ({ needles, onNeedleDeleted }: NeedleListProps) => {
 
     return (
         <div className="space-y-4">
+            {/* Exibe o número de agulhas que podem ser montadas */}
+            <div className="p-4 bg-gray-100 rounded-md">
+                <p className="font-medium">
+                    Agulhas que podem ser montadas: {calculateNeedlesPossible()}
+                </p>
+                <p className="text-sm text-gray-600">
+                    (Cada agulha precisa de 1 blank e 1 shank)
+                </p>
+            </div>
+
+            {/* Lista de agulhas */}
             {needles.map((needle) => (
                 <div key={needle.id} className="p-4 border border-gray-200 rounded-md">
                     {editingId === needle.id ? (
