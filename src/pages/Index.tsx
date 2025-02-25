@@ -1,14 +1,34 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+
+import Navbar from "@/components/layout/Navbar"
+import MachineCalculator from "@/components/calculator/MachineCalculator"
+import ProductList from "@/components/products/ProductList"
+import { Product } from "@/components/products/ProductCard"
 
 const Index = () => {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-gray-600">Start building your amazing project here!</p>
-      </div>
-    </div>
-  );
-};
+  // Sample data - this will be replaced with actual data in the next iteration
+  const sampleProducts: Product[] = [
+    { id: "001", name: "Parafuso 3/4", quantity: 150 },
+    { id: "002", name: "Peça alumínio L direito", quantity: 20 },
+    { id: "003", name: "Peça alumínio L esquerdo", quantity: 18 },
+    { id: "004", name: "Tweeter", quantity: 30 },
+    { id: "005", name: "Cabo XLR", quantity: 45 },
+  ]
 
-export default Index;
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <main className="container py-6 space-y-6 animate-fade-in">
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold tracking-tight">Inventory</h2>
+          <ProductList products={sampleProducts} />
+        </section>
+        
+        <section className="max-w-xl mx-auto">
+          <MachineCalculator products={sampleProducts} />
+        </section>
+      </main>
+    </div>
+  )
+}
+
+export default Index
