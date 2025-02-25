@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -12,10 +11,40 @@ interface MachineCalculatorProps {
 
 const MachineCalculator = ({ products }: MachineCalculatorProps) => {
   const [machineCount, setMachineCount] = useState(1)
+  const [selectedProducts, setSelectedProducts] = useState<{ id: string; quantity: number }[]>([])
+  const [totalRequired, setTotalRequired] = useState<{ [key: string]: number }>({})
+  const [maxMachines, setMaxMachines] = useState<number | null>(null)
 
+  // Função para atualizar a quantidade de peças selecionadas
+  const handleProductChange = (productId: string, quantity: number) => {
+    const updatedSelection = selectedProducts.filter(p => p.id !== productId)
+    if (quantity > 0) {
+      updatedSelection.push({ id: productId, quantity })
+    }
+    setSelectedProducts(updatedSelection)
+  }
+
+  // Função para calcular o total de peças necessárias e o máximo de máquinas possíveis
   const calculateMachines = () => {
-    // This will be implemented in the next iteration
-    console.log("Calculating machines for:", machineCount)
+    const requiredQuantities: { [key: string]: number } = {}
+    let maxMachinesPossible: number | null = null
+
+    selectedProducts.forEach(selected => {
+      const product = products.find(p => p.id === selected.id)
+      if (product) {
+        // Calcula a quantidade total necessária para o número de máquinas
+        requiredQuantities[product.id] = selected.quantity * machineCount
+
+        // Calcula quantas máquinas podem ser feitas com o estoque atual
+        const machinesForThisProduct = Math.floor(product.quantity / selected.quantity)
+        if (maxMachinesPossible === null || machinesForThisProduct < maxMachinesPossible) {
+          maxMachinesPossible = machinesForThisProduct
+        }
+      }
+    })
+
+    setTotalRequired(requiredQuantities)
+    setMaxMachines(maxMachinesPossible)
   }
 
   return (
@@ -35,9 +64,56 @@ const MachineCalculator = ({ products }: MachineCalculatorProps) => {
             className="font-mono"
           />
         </div>
+
+        {/* Seleção de peças */}
+        <div className="space-y-2">
+          <Label>Select Parts (per Machine)</Label>
+          {products.map(product => (
+            <div key={product.id} className="flex items-center justify-between">
+              <label className="flex items-center space-x-2">
+                <span>{product.name}</span>
+                <Input
+                  type="number"
+                  min="0"
+                  className="w-20"
+                  onChange={(e) => handleProductChange(product.id, parseInt(e.target.value))}
+                />
+              </label>
+            </div>
+          ))}
+        </div>
+
+        {/* Botão para calcular */}
         <Button onClick={calculateMachines} className="w-full">
           Calculate Production
         </Button>
+
+        {/* Exibição dos resultados */}
+        {Object.keys(totalRequired).length > 0 && (
+          <div className="space-y-2">
+            <Label>Required Parts</Label>
+            {Object.entries(totalRequired).map(([productId, quantity]) => {
+              const product = products.find(p => p.id === productId)
+              return (
+                <div key={productId} className="flex justify-between">
+                  <span>{product?.name}</span>
+                  <span>{quantity} units</span>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Exibição do máximo de máquinas possíveis */}
+        {maxMachines !== null && (
+          <div className="space-y-2">
+            <Label>Maximum Machines Possible</Label>
+            <div className="flex justify-between">
+              <span>With current inventory, you can build:</span>
+              <span className="font-semibold">{maxMachines} machine(s)</span>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   )
