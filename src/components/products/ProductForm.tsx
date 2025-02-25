@@ -6,38 +6,64 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Product } from "./ProductCard"
 import { toast } from "sonner"
+import { supabase } from "@/integrations/supabase/client"
+import { useAuth } from "@/hooks/useAuth"
 
 interface ProductFormProps {
   onProductAdded: (product: Product) => void
 }
 
 const ProductForm = ({ onProductAdded }: ProductFormProps) => {
+  const { session } = useAuth()
   const [id, setId] = useState("")
   const [name, setName] = useState("")
   const [quantity, setQuantity] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    
+    if (!session?.user) {
+      toast.error("Você precisa estar logado para adicionar produtos")
+      return
+    }
 
     if (!id || !name || !quantity) {
       toast.error("Por favor preencha todos os campos")
       return
     }
 
-    const newProduct: Product = {
-      id,
-      name,
-      quantity: parseInt(quantity)
-    }
+    setIsLoading(true)
 
-    onProductAdded(newProduct)
-    
-    // Limpar formulário
-    setId("")
-    setName("")
-    setQuantity("")
-    
-    toast.success("Produto adicionado com sucesso!")
+    try {
+      const newProduct: Product = {
+        id,
+        name,
+        quantity: parseInt(quantity),
+        user_id: session.user.id
+      }
+
+      const { error, data } = await supabase
+        .from('products')
+        .insert(newProduct)
+        .select()
+        .single()
+
+      if (error) throw error
+
+      onProductAdded(data)
+      
+      // Limpar formulário
+      setId("")
+      setName("")
+      setQuantity("")
+      
+      toast.success("Produto adicionado com sucesso!")
+    } catch (error: any) {
+      toast.error(error.message)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -54,6 +80,7 @@ const ProductForm = ({ onProductAdded }: ProductFormProps) => {
               value={id}
               onChange={(e) => setId(e.target.value)}
               placeholder="Ex: MC-001"
+              disabled={isLoading}
             />
           </div>
 
@@ -64,6 +91,7 @@ const ProductForm = ({ onProductAdded }: ProductFormProps) => {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Agulha"
+              disabled={isLoading}
             />
           </div>
 
@@ -77,11 +105,12 @@ const ProductForm = ({ onProductAdded }: ProductFormProps) => {
               onChange={(e) => setQuantity(e.target.value)}
               placeholder="Ex: 20"
               className="font-mono"
+              disabled={isLoading}
             />
           </div>
 
-          <Button type="submit" className="w-full">
-            Adicionar Produto
+          <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading ? "Adicionando..." : "Adicionar Produto"}
           </Button>
         </form>
       </CardContent>
