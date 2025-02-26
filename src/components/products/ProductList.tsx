@@ -3,7 +3,7 @@ import ProductCard, { Product } from "./ProductCard"
 
 interface ProductListProps {
   products: Product[]
-  onProductDeleted: (productId: string) => void
+  onProductDeleted: (productId: number) => void
 }
 
 const ProductList = ({ products, onProductDeleted }: ProductListProps) => {
