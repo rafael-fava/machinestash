@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -33,6 +32,22 @@ const NeedleList = ({ needles, onNeedleDeleted }: NeedleListProps) => {
         setEditedShank(needle.shank);
     };
 
+    const deleteNeedle = async (id: string) => {
+        try {
+            const { error } = await supabase
+                .from("needles")
+                .delete()
+                .eq("id", id);
+
+            if (error) throw error;
+
+            toast.success("Agulha excluída com sucesso!");
+            onNeedleDeleted(id); // Atualiza a lista de agulhas após a exclusão
+        } catch (error: any) {
+            toast.error(error.message);
+        }
+    };
+
     const saveEditing = async () => {
         if (!editingId || editedBlank === null || editedShank === null) {
             toast.error("Preencha todos os campos");
@@ -40,17 +55,24 @@ const NeedleList = ({ needles, onNeedleDeleted }: NeedleListProps) => {
         }
 
         try {
-            const { error } = await supabase
-                .from("needles")
-                .update({ 
-                    blank: editedBlank,
-                    shank: editedShank 
-                })
-                .eq("id", editingId);
+            if (editedBlank === 0 && editedShank === 0) {
+                // Se ambos os valores forem 0, exclua a agulha
+                await deleteNeedle(editingId);
+            } else {
+                // Caso contrário, atualize a agulha
+                const { error } = await supabase
+                    .from("needles")
+                    .update({
+                        blank: editedBlank,
+                        shank: editedShank
+                    })
+                    .eq("id", editingId);
 
-            if (error) throw error;
+                if (error) throw error;
 
-            toast.success("Agulha atualizada com sucesso!");
+                toast.success("Agulha atualizada com sucesso!");
+            }
+
             setEditingId(null);
         } catch (error: any) {
             toast.error(error.message);
