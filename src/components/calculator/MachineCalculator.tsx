@@ -48,6 +48,12 @@ const MachineCalculator = ({ products }: MachineCalculatorProps) => {
   }
 
   const calculateProduction = () => {
+    // Se não há configuração de peças, não podemos calcular
+    if (machineParts.length === 0) {
+      toast.error("Please configure machine parts first")
+      return
+    }
+
     let possibleMachines = Infinity
     const missingParts: Array<{ name: string; quantity: number }> = []
 
@@ -58,15 +64,21 @@ const MachineCalculator = ({ products }: MachineCalculatorProps) => {
       const requiredQuantity = part.quantity * machineCount
       const availableQuantity = product.quantity
 
+      // Calcula quantas máquinas podem ser feitas com esta peça
+      const machinesPossible = Math.floor(availableQuantity / part.quantity)
+      
+      // Atualiza o mínimo de máquinas possíveis
+      if (machinesPossible < possibleMachines) {
+        possibleMachines = machinesPossible
+      }
+
+      // Se não temos peças suficientes para o número desejado, adiciona à lista de faltantes
       if (availableQuantity < requiredQuantity) {
         missingParts.push({
           name: product.name,
           quantity: requiredQuantity - availableQuantity
         })
       }
-
-      const machinesPossible = Math.floor(availableQuantity / part.quantity)
-      possibleMachines = Math.min(possibleMachines, machinesPossible)
     })
 
     setCalculationResult({
