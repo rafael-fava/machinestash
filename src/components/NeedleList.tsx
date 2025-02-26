@@ -1,36 +1,31 @@
-import { useEffect, useState } from "react";
+
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 interface Needle {
     id: string;
-    blank: string;
+    blank: number;  // Mudado para number
     shank: number;
     created_at: string;
 }
 
 interface NeedleListProps {
-    needles: Needle[]; // Recebe a lista de agulhas como prop
-    onNeedleDeleted: (id: string) => void; // Recebe a função de exclusão como prop
+    needles: Needle[];
+    onNeedleDeleted: (id: string) => void;
 }
 
 const NeedleList = ({ needles, onNeedleDeleted }: NeedleListProps) => {
     const [editingId, setEditingId] = useState<string | null>(null);
-    const [editedBlank, setEditedBlank] = useState("");
-    const [editedShank, setEditedShank] = useState<number | "">("");
+    const [editedBlank, setEditedBlank] = useState<number>(0);
+    const [editedShank, setEditedShank] = useState<number>(0);
 
     const calculateNeedlesPossible = () => {
-        // Soma os valores de blanks e shanks
-        const totalBlanks = needles.reduce((sum, needle) => sum + Number(needle.blank), 0);
-        const totalShanks = needles.reduce((sum, needle) => sum + Number(needle.shank), 0);
+        const totalBlanks = needles.reduce((sum, needle) => sum + needle.blank, 0);
+        const totalShanks = needles.reduce((sum, needle) => sum + needle.shank, 0);
 
-        console.log("Total de Blanks:", totalBlanks); // Para depuração
-        console.log("Total de Shanks:", totalShanks); // Para depuração
-
-        // Retorna o mínimo entre blanks e shanks
         return Math.min(totalBlanks, totalShanks);
     };
-
 
     const startEditing = (needle: Needle) => {
         setEditingId(needle.id);
@@ -39,7 +34,7 @@ const NeedleList = ({ needles, onNeedleDeleted }: NeedleListProps) => {
     };
 
     const saveEditing = async () => {
-        if (!editingId || !editedBlank || editedShank === "") {
+        if (!editingId || editedBlank === null || editedShank === null) {
             toast.error("Preencha todos os campos");
             return;
         }
@@ -47,7 +42,10 @@ const NeedleList = ({ needles, onNeedleDeleted }: NeedleListProps) => {
         try {
             const { error } = await supabase
                 .from("needles")
-                .update({ blank: editedBlank, shank: editedShank })
+                .update({ 
+                    blank: editedBlank,
+                    shank: editedShank 
+                })
                 .eq("id", editingId);
 
             if (error) throw error;
@@ -61,13 +59,12 @@ const NeedleList = ({ needles, onNeedleDeleted }: NeedleListProps) => {
 
     const cancelEditing = () => {
         setEditingId(null);
-        setEditedBlank("");
-        setEditedShank("");
+        setEditedBlank(0);
+        setEditedShank(0);
     };
 
     return (
         <div className="space-y-4">
-            {/* Exibe o número de agulhas que podem ser montadas */}
             <div className="p-4 bg-gray-100 rounded-md">
                 <p className="font-medium">
                     Agulhas que podem ser montadas: {calculateNeedlesPossible()}
@@ -77,18 +74,16 @@ const NeedleList = ({ needles, onNeedleDeleted }: NeedleListProps) => {
                 </p>
             </div>
 
-            {/* Lista de agulhas */}
             {needles.map((needle) => (
                 <div key={needle.id} className="p-4 border border-gray-200 rounded-md">
                     {editingId === needle.id ? (
-                        // Modo de edição
                         <div className="space-y-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700">Blank</label>
                                 <input
-                                    type="text"
+                                    type="number"
                                     value={editedBlank}
-                                    onChange={(e) => setEditedBlank(e.target.value)}
+                                    onChange={(e) => setEditedBlank(Number(e.target.value))}
                                     className="mt-1 block w-full p-2 border border-gray-300 rounded-md"
                                 />
                             </div>
@@ -117,7 +112,6 @@ const NeedleList = ({ needles, onNeedleDeleted }: NeedleListProps) => {
                             </div>
                         </div>
                     ) : (
-                        // Modo de visualização
                         <div className="flex justify-between items-center">
                             <div>
                                 <p className="font-medium">Blank: {needle.blank}</p>

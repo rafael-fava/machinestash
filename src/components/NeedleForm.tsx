@@ -1,10 +1,13 @@
+
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 interface Needle {
-    blank: string;
+    id: string;
+    blank: number;  // Mudado para number
     shank: number;
+    created_at?: string;
 }
 
 const NeedleForm = ({ onNeedleAdded }: { onNeedleAdded: () => void }) => {
@@ -22,14 +25,17 @@ const NeedleForm = ({ onNeedleAdded }: { onNeedleAdded: () => void }) => {
         try {
             const { error } = await supabase
                 .from("needles")
-                .insert([{ blank, shank }]);
+                .insert([{ 
+                    blank: Number(blank),  // Convertendo para número
+                    shank: Number(shank) 
+                }]);
 
             if (error) throw error;
 
             toast.success("Agulha adicionada com sucesso!");
             setBlank("");
             setShank("");
-            onNeedleAdded(); // Atualiza a lista de agulhas
+            onNeedleAdded();
         } catch (error: any) {
             toast.error(error.message);
         }
@@ -40,7 +46,7 @@ const NeedleForm = ({ onNeedleAdded }: { onNeedleAdded: () => void }) => {
             <div>
                 <label className="block text-sm font-medium text-gray-700">Blank</label>
                 <input
-                    type="text"
+                    type="number"
                     value={blank}
                     onChange={(e) => setBlank(e.target.value)}
                     className="mt-1 block w-full p-2 border border-gray-300 rounded-md"
