@@ -9,6 +9,35 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      machine_parts: {
+        Row: {
+          created_at: string | null
+          id: number
+          part_id: number
+          quantity: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: number
+          part_id: number
+          quantity: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: number
+          part_id?: number
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "machine_parts_part_id_fkey"
+            columns: ["part_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       needles: {
         Row: {
           blank: number
@@ -33,21 +62,21 @@ export type Database = {
       products: {
         Row: {
           created_at: string | null
-          id: string
+          id: number
           name: string
           quantity: number
           user_id: string
         }
         Insert: {
           created_at?: string | null
-          id: string
+          id?: number
           name: string
           quantity?: number
           user_id: string
         }
         Update: {
           created_at?: string | null
-          id?: string
+          id?: number
           name?: string
           quantity?: number
           user_id?: string

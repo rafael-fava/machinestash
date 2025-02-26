@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -5,18 +6,18 @@ import { Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/integrations/supabase/client"
 
-// Atualizando a interface para corresponder exatamente com a tabela do Supabase
+// Atualizando a interface para usar number no id
 export interface Product {
-  id: string
-  name: string
-  quantity: number
-  user_id: string
-  created_at?: string | null
+  id: number;
+  name: string;
+  quantity: number;
+  user_id: string;
+  created_at?: string | null;
 }
 
 interface ProductCardProps {
-  product: Product
-  onDelete: () => void
+  product: Product;
+  onDelete: () => void;
 }
 
 const ProductCard = ({ product, onDelete }: ProductCardProps) => {
@@ -27,12 +28,12 @@ const ProductCard = ({ product, onDelete }: ProductCardProps) => {
         .delete()
         .eq('id', product.id)
       
-      if (error) throw error
+      if (error) throw error;
       
-      onDelete()
-      toast.success("Produto removido com sucesso")
+      onDelete();
+      toast.success("Produto removido com sucesso");
     } catch (error: any) {
-      toast.error(error.message)
+      toast.error(error.message);
     }
   }
 
@@ -63,4 +64,4 @@ const ProductCard = ({ product, onDelete }: ProductCardProps) => {
   )
 }
 
-export default ProductCard
+export default ProductCard;

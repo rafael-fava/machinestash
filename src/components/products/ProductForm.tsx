@@ -15,7 +15,6 @@ interface ProductFormProps {
 
 const ProductForm = ({ onProductAdded }: ProductFormProps) => {
   const { session } = useAuth()
-  const [id, setId] = useState("")
   const [name, setName] = useState("")
   const [quantity, setQuantity] = useState("")
   const [isLoading, setIsLoading] = useState(false)
@@ -28,7 +27,7 @@ const ProductForm = ({ onProductAdded }: ProductFormProps) => {
       return
     }
 
-    if (!id || !name || !quantity) {
+    if (!name || !quantity) {
       toast.error("Por favor preencha todos os campos")
       return
     }
@@ -36,9 +35,7 @@ const ProductForm = ({ onProductAdded }: ProductFormProps) => {
     setIsLoading(true)
 
     try {
-      // Garantindo que o objeto corresponda exatamente à estrutura da tabela
       const newProduct = {
-        id,
         name,
         quantity: parseInt(quantity),
         user_id: session.user.id
@@ -55,7 +52,6 @@ const ProductForm = ({ onProductAdded }: ProductFormProps) => {
       onProductAdded(data)
       
       // Limpar formulário
-      setId("")
       setName("")
       setQuantity("")
       
@@ -74,17 +70,6 @@ const ProductForm = ({ onProductAdded }: ProductFormProps) => {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="id">ID do Produto</Label>
-            <Input
-              id="id"
-              value={id}
-              onChange={(e) => setId(e.target.value)}
-              placeholder="Ex: MC-001"
-              disabled={isLoading}
-            />
-          </div>
-
           <div className="space-y-2">
             <Label htmlFor="name">Nome do Produto</Label>
             <Input

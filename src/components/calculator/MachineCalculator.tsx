@@ -1,41 +1,73 @@
+
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Product } from "../products/ProductCard"
 import { useState } from "react"
+import { supabase } from "@/integrations/supabase/client"
+import { toast } from "sonner"
 
 interface MachineCalculatorProps {
   products: Product[]
 }
 
+interface MachinePart {
+  id: number;
+  part_id: number;
+  quantity: number;
+  created_at?: string;
+}
+
 const MachineCalculator = ({ products }: MachineCalculatorProps) => {
   const [machineCount, setMachineCount] = useState(1)
-  const [selectedProducts, setSelectedProducts] = useState<{ id: string; quantity: number }[]>([])
-  const [totalRequired, setTotalRequired] = useState<{ [key: string]: number }>({})
+  const [selectedProducts, setSelectedProducts] = useState<{ id: number; quantity: number }[]>([])
+  const [totalRequired, setTotalRequired] = useState<{ [key: number]: number }>({})
   const [maxMachines, setMaxMachines] = useState<number | null>(null)
 
-  // Função para atualizar a quantidade de peças selecionadas
-  const handleProductChange = (productId: string, quantity: number) => {
-    const updatedSelection = selectedProducts.filter(p => p.id !== productId)
-    if (quantity > 0) {
-      updatedSelection.push({ id: productId, quantity })
+  const handleProductChange = async (productId: number, quantity: number) => {
+    try {
+      if (quantity > 0) {
+        // Add or update machine part requirement
+        const { error } = await supabase
+          .from('machine_parts')
+          .upsert({ 
+            part_id: productId, 
+            quantity: quantity 
+          }, { 
+            onConflict: 'part_id' 
+          });
+
+        if (error) throw error;
+      } else {
+        // Remove machine part requirement if quantity is 0
+        const { error } = await supabase
+          .from('machine_parts')
+          .delete()
+          .eq('part_id', productId);
+
+        if (error) throw error;
+      }
+
+      const updatedSelection = selectedProducts.filter(p => p.id !== productId)
+      if (quantity > 0) {
+        updatedSelection.push({ id: productId, quantity })
+      }
+      setSelectedProducts(updatedSelection)
+    } catch (error: any) {
+      toast.error(error.message)
     }
-    setSelectedProducts(updatedSelection)
   }
 
-  // Função para calcular o total de peças necessárias e o máximo de máquinas possíveis
   const calculateMachines = () => {
-    const requiredQuantities: { [key: string]: number } = {}
+    const requiredQuantities: { [key: number]: number } = {}
     let maxMachinesPossible: number | null = null
 
     selectedProducts.forEach(selected => {
       const product = products.find(p => p.id === selected.id)
       if (product) {
-        // Calcula a quantidade total necessária para o número de máquinas
         requiredQuantities[product.id] = selected.quantity * machineCount
 
-        // Calcula quantas máquinas podem ser feitas com o estoque atual
         const machinesForThisProduct = Math.floor(product.quantity / selected.quantity)
         if (maxMachinesPossible === null || machinesForThisProduct < maxMachinesPossible) {
           maxMachinesPossible = machinesForThisProduct
@@ -65,7 +97,6 @@ const MachineCalculator = ({ products }: MachineCalculatorProps) => {
           />
         </div>
 
-        {/* Seleção de peças */}
         <div className="space-y-2">
           <Label>Select Parts (per Machine)</Label>
           {products.map(product => (
@@ -83,17 +114,15 @@ const MachineCalculator = ({ products }: MachineCalculatorProps) => {
           ))}
         </div>
 
-        {/* Botão para calcular */}
         <Button onClick={calculateMachines} className="w-full">
           Calculate Production
         </Button>
 
-        {/* Exibição dos resultados */}
         {Object.keys(totalRequired).length > 0 && (
           <div className="space-y-2">
             <Label>Required Parts</Label>
             {Object.entries(totalRequired).map(([productId, quantity]) => {
-              const product = products.find(p => p.id === productId)
+              const product = products.find(p => p.id === parseInt(productId))
               return (
                 <div key={productId} className="flex justify-between">
                   <span>{product?.name}</span>
@@ -104,7 +133,6 @@ const MachineCalculator = ({ products }: MachineCalculatorProps) => {
           </div>
         )}
 
-        {/* Exibição do máximo de máquinas possíveis */}
         {maxMachines !== null && (
           <div className="space-y-2">
             <Label>Maximum Machines Possible</Label>

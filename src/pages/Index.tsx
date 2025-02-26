@@ -1,11 +1,12 @@
+
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import Navbar from "@/components/layout/Navbar";
 import MachineCalculator from "@/components/calculator/MachineCalculator";
 import ProductList from "@/components/products/ProductList";
 import ProductForm from "@/components/products/ProductForm";
-import NeedleForm from "@/components/NeedleForm"; // Novo componente
-import NeedleList from "@/components/NeedleList"; // Novo componente
+import NeedleForm from "@/components/NeedleForm";
+import NeedleList from "@/components/NeedleList";
 import { Product } from "@/components/products/ProductCard";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +14,7 @@ import { toast } from "sonner";
 
 interface Needle {
     id: string;
-    blank: number;  // Mudado para number
+    blank: number;
     shank: number;
     created_at: string;
 }
@@ -21,7 +22,7 @@ interface Needle {
 const Index = () => {
     const { session } = useAuth();
     const [products, setProducts] = useState<Product[]>([]);
-    const [needles, setNeedles] = useState<Needle[]>([]); // Novo estado
+    const [needles, setNeedles] = useState<Needle[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     if (!session) {
@@ -31,7 +32,6 @@ const Index = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                // Buscar produtos
                 const { data: productsData, error: productsError } = await supabase
                     .from("products")
                     .select("*")
@@ -39,7 +39,6 @@ const Index = () => {
 
                 if (productsError) throw productsError;
 
-                // Buscar agulhas
                 const { data: needlesData, error: needlesError } = await supabase
                     .from("needles")
                     .select("*")
@@ -63,12 +62,11 @@ const Index = () => {
         setProducts([newProduct, ...products]);
     };
 
-    const handleProductDeleted = (deletedProductId: string) => {
+    const handleProductDeleted = (deletedProductId: number) => {
         setProducts(products.filter((p) => p.id !== deletedProductId));
     };
 
     const handleNeedleAdded = async () => {
-        // Atualiza a lista de agulhas após adicionar uma nova
         const { data, error } = await supabase
             .from("needles")
             .select("*")
@@ -121,7 +119,6 @@ const Index = () => {
                     <MachineCalculator products={products} />
                 </section>
 
-                {/* Nova seção para agulhas */}
                 <section className="space-y-4">
                     <h2 className="text-2xl font-semibold tracking-tight">Needles</h2>
                     <NeedleForm onNeedleAdded={handleNeedleAdded} />
